@@ -1,0 +1,17 @@
+name: Attach verified APK
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attach APK from release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/PulseDeck.apk?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > PulseDeck.apk
+          gh release upload "$TAG" PulseDeck.apk -R "$GITHUB_REPOSITORY"
