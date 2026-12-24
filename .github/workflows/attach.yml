@@ -18,5 +18,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/contents/PulseDeck.apk?ref=$TAG" --jq .content | base64 --decode > PulseDeck.apk
-          gh release upload "$TAG" PulseDeck.apk -R "$GITHUB_REPOSITORY"
+          file=PulseDeck.apk
+          if [[ "$TAG" == quick-v* ]]; then file=PulseDeck-Quick.apk; fi
+          gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=$TAG" --jq .content | base64 --decode > "$file"
+          gh release upload "$TAG" "$file" -R "$GITHUB_REPOSITORY"
